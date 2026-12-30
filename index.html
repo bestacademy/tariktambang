@@ -13,9 +13,9 @@ button{border:3px solid #3a1d0b;border-radius:14px;cursor:pointer;background:#ff
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #3a1d0b}
 .layar{position:absolute;inset:0;display:none}.layar.on{display:block}
 .kayu{background:#fff4d6;border:5px solid #7a3e12;border-radius:22px;box-shadow:0 8px 0 #3a1d0b}
-#menu .kayu{position:absolute;left:250px;top:30px;width:460px;padding:18px 34px 26px;text-align:center}
+#data .kayu{position:absolute;left:250px;top:30px;width:460px;padding:18px 34px 26px;text-align:center}
 h1{font-size:50px;color:#d7261e;text-shadow:0 4px 0 #3a1d0b;line-height:1.05}
-#menu input{display:block;width:100%;margin-top:12px;padding:11px 14px;font:700 20px Nunito;border:3px solid #7a3e12;border-radius:12px;user-select:text}
+#data input{display:block;width:100%;margin-top:12px;padding:11px 14px;font:700 20px Nunito;border:3px solid #7a3e12;border-radius:12px;user-select:text}
 #mulai{margin-top:18px;width:100%;font-size:30px;background:#3ecf4a}
 #info{margin-top:12px;font-size:15px;min-height:20px}
 #alat{position:absolute;right:10px;top:8px;display:flex;gap:8px;z-index:9}#alat button{font-size:16px;padding:7px 11px}
@@ -44,14 +44,30 @@ h1{font-size:50px;color:#d7261e;text-shadow:0 4px 0 #3a1d0b;line-height:1.05}
 canvas{position:absolute;inset:0;pointer-events:none;z-index:6}
 #tanya{position:absolute;inset:0;background:#000a;display:none;z-index:20;align-items:center;justify-content:center}
 #tanya div{padding:26px;text-align:center}#tanya h2{margin-bottom:18px}#tanya button{margin:0 8px}
+#menu{background:#fff}
+#menu::before{content:"";position:absolute;inset:0;background:url(latar.webp) center/cover;opacity:.85}
+#judul{position:absolute;left:160px;top:4px;width:640px;animation:turun 1.1s ease-out both}
+#versus{position:absolute;left:120px;top:208px;width:720px;animation:naikmasuk 1.1s .5s ease-out both}
+@keyframes turun{from{opacity:0;transform:translateY(-220px)}}
+@keyframes naikmasuk{from{opacity:0;transform:translateY(240px)}}
+#start{position:absolute;left:355px;bottom:8px;width:250px;height:100px;background:none;border:0;box-shadow:none;padding:0;animation:muncul .6s 1.7s both}
+#start img{width:100%;height:100%;object-fit:contain;animation:denyut 1s 2.3s infinite alternate}
+#start.teks{background:#3ecf4a;border:4px solid #fff;border-radius:50px;font-size:38px;height:80px;bottom:16px;box-shadow:0 6px 0 #3a1d0b}
+@keyframes muncul{from{opacity:0;visibility:hidden;transform:scale(.4)}}
+@keyframes denyut{to{transform:scale(1.07)}}
+#tim.adu{transition:transform .4s ease-in-out}
 </style></head><body>
 <div id="stage">
-<section id="menu" class="layar on"><div class="kayu">
-<h1>Tarik Tambang Pintar</h1>
+<section id="menu" class="layar on">
+<img id="judul" src="judul.webp" alt="Game Tarik Tambang"><img id="versus" src="versus.webp" alt="Tim A lawan Tim B">
+<button id="start" aria-label="Start"><img src="start.png" alt="START" onerror="this.parentNode.classList.add('teks');this.replaceWith('▶ START')"></button>
+</section>
+<section id="data" class="layar"><div class="kayu">
+<h1>Data Pemain</h1>
 <input id="nama" placeholder="Nama" maxlength="50">
 <input id="kelas" placeholder="Kelas" maxlength="20">
 <input id="absen" placeholder="No. absen" inputmode="numeric" maxlength="3">
-<button id="mulai">Start</button><div id="info">Memuat soal…</div>
+<button id="mulai">Main</button><div id="info">Memuat soal…</div>
 </div></section>
 <section id="main" class="layar">
 <div class="skor" id="sa"></div><div class="skor" id="sb"></div><div id="ronde"></div>
@@ -125,6 +141,9 @@ let G,sesi=0;
 const tampil=id=>document.querySelectorAll('.layar').forEach(l=>l.classList.toggle('on',l.id===id));
 const acak=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const tunggu=(ms,f)=>{const s=sesi;setTimeout(()=>s===sesi&&f(),ms)};
+$('start').onclick=()=>{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();penuh();musik();sfx([523,784,1047]);tampil('data');
+};
 $('mulai').onclick=async()=>{
   const [nama,kelas,absen]=['nama','kelas','absen'].map(i=>$(i).value.trim());
   if(!nama||!kelas||!absen){$('info').textContent='Isi nama, kelas, dan no. absen dulu.';return}
@@ -154,20 +173,27 @@ function nilai(){
   const ok={};
   for(const t of ['A','B']){const j=G.jawab[t];ok[t]=j.h===j.s.k;j.b.className=ok[t]?'benar':'salah';
     G.detail.push({ronde:G.i+1,tim:t,no:j.s.no,jawab:j.h,kunci:j.s.k})}
+  if(ok.A)G.a+=100;
+  if(ok.B)G.b+=100;
+  const geser=Math.max(-90,Math.min(90,(G.b-G.a)*.3));
+  const semangat=()=>{for(let i=0;i<14;i++){const e=document.createElement('div');e.className='api';e.textContent=['🔥','💪','⭐'][i%3];
+    e.style.left=(i<7?40+i*55:540+(i-7)*55)+'px';e.style.top=360+(i%3)*40+'px';$('main').append(e);setTimeout(()=>e.remove(),1800)}};
+  const tarik=()=>{$('pa').style.visibility=$('pb').style.visibility='hidden';$('tim').classList.add('goyang')};
   let teks;
-  if(ok.A!==ok.B){
-    const t=ok.A?'A':'B';G[t.toLowerCase()]+=100;teks=`Tim ${t} menarik! +100`;
-    tunggu(700,()=>{$('gbr').src=(ok.A?'sma':'pramuka')+'_tarik.webp';$('tim').classList.add('goyang');
-      $('tim').style.transform=`translateX(${Math.max(-90,Math.min(90,(G.b-G.a)*.3))}px)`;
-      // panel disembunyikan agar tarikan terlihat jelas
-      $('pa').style.visibility=$('pb').style.visibility='hidden';sfx([330,440,554,659,880])});
-  }else if(ok.A){
-    teks='Sama-sama hebat! Semangat!';sfx([523,659,784,1047]);
-    for(let i=0;i<14;i++){const e=document.createElement('div');e.className='api';e.textContent=['🔥','💪','⭐'][i%3];
-      e.style.left=(i<7?40+i*55:540+(i-7)*55)+'px';e.style.top=360+(i%3)*40+'px';$('main').append(e);setTimeout(()=>e.remove(),1800)}
+  if(ok.A&&ok.B){
+    teks='Sama-sama benar! +100 untuk kedua tim';sfx([523,659,784,1047]);
+    tunggu(400,()=>{tarik();$('tim').classList.add('adu');semangat();
+      for(let i=0;i<6;i++)tunggu(i*450,()=>{const kiri=i%2===0;$('gbr').src=(kiri?'sma':'pramuka')+'_tarik.webp';
+        $('tim').style.transform=`translateX(${geser+(kiri?-40:40)}px)`;nada(kiri?220:294,.2,'sawtooth',.1)});
+      tunggu(1400,semangat);
+      tunggu(2700,()=>{$('gbr').src='normal.webp';$('tim').style.transform=`translateX(${geser}px)`})});
+  }else if(ok.A||ok.B){
+    teks=`Tim ${ok.A?'A':'B'} menarik! +100`;
+    tunggu(700,()=>{tarik();$('gbr').src=(ok.A?'sma':'pramuka')+'_tarik.webp';
+      $('tim').style.transform=`translateX(${geser+(ok.A?-30:30)}px)`;sfx([330,440,554,659,880])});
   }else{teks='Belum tepat. Coba ronde berikutnya!';sfx([300,220])}
   skor();$('pesan').textContent=teks;$('pesan').className='on';
-  tunggu(3500,()=>{$('tim').classList.remove('goyang');$('pa').style.visibility=$('pb').style.visibility='';
+  tunggu(3500,()=>{$('tim').classList.remove('goyang','adu');$('pa').style.visibility=$('pb').style.visibility='';
     ++G.i<G.total?ronde():selesai()});
 }
 let anim;
@@ -200,7 +226,7 @@ async function kirim(){
 }
 if(API_URL)antre().forEach(d=>post(d).catch(()=>{}));
 
-function keMenu(){sesi++;berhenti();$('tim').style.transform='';$('tim').classList.remove('goyang');
+function keMenu(){sesi++;berhenti();$('tim').style.transform='';$('tim').classList.remove('goyang','adu');
   $('pa').style.visibility=$('pb').style.visibility='';tampil('menu')}
 $('lagi').onclick=keMenu;
 $('penuh').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)penuh();else alert('Di iPhone: Bagikan > Tambahkan ke Layar Utama.')};
