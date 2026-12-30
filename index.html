@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tarik Tambang Pintar</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#3a1d0b;font-family:Nunito,sans-serif;user-select:none;touch-action:manipulation}
+#stage{position:fixed;left:50%;top:50%;width:960px;height:540px;background:url(latar.webp) center/cover;overflow:hidden;color:#3a1d0b}
+h1,h2,button,.skor{font-family:'Lilita One',Nunito,sans-serif;font-weight:400}
+button{border:3px solid #3a1d0b;border-radius:14px;cursor:pointer;background:#ffd23f;color:#3a1d0b;font-size:19px;box-shadow:0 5px 0 #3a1d0b;padding:8px 16px}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #3a1d0b}
+.layar{position:absolute;inset:0;display:none}.layar.on{display:block}
+.kayu{background:#fff4d6;border:5px solid #7a3e12;border-radius:22px;box-shadow:0 8px 0 #3a1d0b}
+#menu .kayu{position:absolute;left:250px;top:30px;width:460px;padding:18px 34px 26px;text-align:center}
+h1{font-size:50px;color:#d7261e;text-shadow:0 4px 0 #3a1d0b;line-height:1.05}
+#menu input{display:block;width:100%;margin-top:12px;padding:11px 14px;font:700 20px Nunito;border:3px solid #7a3e12;border-radius:12px;user-select:text}
+#mulai{margin-top:18px;width:100%;font-size:30px;background:#3ecf4a}
+#info{margin-top:12px;font-size:15px;min-height:20px}
+#alat{position:absolute;right:10px;top:8px;display:flex;gap:8px;z-index:9}#alat button{font-size:16px;padding:7px 11px}
+.skor{position:absolute;top:8px;padding:6px 16px;border-radius:14px;border:3px solid #fff;color:#fff;font-size:24px}
+#sa{left:10px;background:#1f5fd0}#sb{left:215px;background:#8a4b12}
+#ronde{position:absolute;left:420px;top:14px;background:#fff4d6;border-radius:10px;padding:5px 14px;font-size:18px;font-weight:900}
+.panel{position:absolute;top:60px;width:462px;height:230px;padding:10px;border-radius:18px;background:#fff4d6f5;border:5px solid #1f5fd0}
+#pa{left:10px}#pb{right:10px;border-color:#8a4b12}
+.panel p{height:86px;overflow:auto;font-size:19px;font-weight:900;line-height:1.3}
+.opsi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opsi button{height:52px;font:900 17px/1.1 Nunito;background:#fff;padding:3px 6px;touch-action:none}
+.opsi button.pilih{background:#ffd23f}.opsi button.benar{background:#3ecf4a}.opsi button.salah{background:#ff7a70}
+#tim{position:absolute;left:50px;bottom:4px;width:860px;transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+#tim img{width:100%;display:block}#tim.goyang img{animation:goyang .3s infinite}
+@keyframes goyang{50%{transform:translate(6px,-3px)}}
+#pesan{position:absolute;left:50%;top:200px;transform:translate(-50%,0) scale(0);font:38px 'Lilita One';color:#fff;background:#d7261e;border:4px solid #fff;border-radius:20px;padding:8px 26px;white-space:nowrap;transition:.3s;z-index:5;pointer-events:none}
+#pesan.on{transform:translate(-50%,0) scale(1)}
+.api{position:absolute;font-size:46px;animation:naik 1.8s forwards;z-index:4;pointer-events:none}
+@keyframes naik{to{transform:translateY(-170px) scale(1.6);opacity:0}}
+#menang{text-align:center;background:#0006}
+#juara{position:absolute;top:18px;width:100%;color:#ffd23f;font-size:44px}
+#foto{position:absolute;left:170px;top:90px;width:620px;animation:lompat .7s infinite alternate}
+@keyframes lompat{to{transform:translateY(-22px) scale(1.03)}}
+#akhir{position:absolute;bottom:14px;width:100%;color:#fff;font-size:20px;text-shadow:0 2px 3px #000}
+#akhir button{margin-top:6px;font-size:24px}
+canvas{position:absolute;inset:0;pointer-events:none;z-index:6}
+#tanya{position:absolute;inset:0;background:#000a;display:none;z-index:20;align-items:center;justify-content:center}
+#tanya div{padding:26px;text-align:center}#tanya h2{margin-bottom:18px}#tanya button{margin:0 8px}
+</style></head><body>
+<div id="stage">
+<section id="menu" class="layar on"><div class="kayu">
+<h1>Tarik Tambang Pintar</h1>
+<input id="nama" placeholder="Nama" maxlength="50">
+<input id="kelas" placeholder="Kelas" maxlength="20">
+<input id="absen" placeholder="No. absen" inputmode="numeric" maxlength="3">
+<button id="mulai">Start</button><div id="info">Memuat soal…</div>
+</div></section>
+<section id="main" class="layar">
+<div class="skor" id="sa"></div><div class="skor" id="sb"></div><div id="ronde"></div>
+<div class="panel" id="pa"></div><div class="panel" id="pb"></div>
+<div id="tim"><img id="gbr" src="normal.webp" alt="Tarik tambang"></div><div id="pesan"></div>
+</section>
+<section id="menang" class="layar"><h2 id="juara"></h2><img id="foto" alt="Pemenang">
+<div id="akhir"><div id="ringkas"></div><div id="simpan"></div><button id="lagi">Main lagi</button></div></section>
+<canvas id="cv" width="960" height="540"></canvas>
+<div id="alat"><button id="musik">🔇 Music Off</button><button id="penuh" aria-label="Layar penuh">⛶</button><button id="tutup" aria-label="Tutup">✖</button></div>
+<div id="tanya"><div class="kayu"><h2>Keluar dari permainan?</h2><button id="ya">Keluar</button><button id="tidak">Lanjut main</button></div></div>
+</div>
+<script>
+// TEMPEL URL Web App Apps Script di sini (berakhiran /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzlKjaw7xxuOzFpV3cGTdEHjkn0EDCNtq9QYuSJ-03CrBXaIcxmruB2zGLYK0QTOUIf/exec';
+const $ = id => document.getElementById(id);
+const CADANGAN = `Apa ibu kota negara Indonesia?|Bandung|Jakarta|Surabaya|Medan|B
+Planet yang dikenal sebagai Planet Merah adalah ...|Venus|Jupiter|Mars|Saturnus|C
+Hewan yang mengalami metamorfosis dari ulat menjadi kupu-kupu adalah ...|Kupu-kupu|Kucing|Ayam|Ikan|A
+Berapa jumlah hari dalam satu minggu?|5 hari|6 hari|7 hari|8 hari|C
+Organ tubuh manusia yang digunakan untuk memompa darah adalah ...|Paru-paru|Jantung|Lambung|Ginjal|B
+Benua terbesar di dunia adalah ...|Afrika|Eropa|Asia|Australia|C
+Apa nama proses tumbuhan membuat makanan dengan bantuan cahaya matahari?|Fotosintesis|Penguapan|Pernapasan|Penyerbukan|A
+Lambang sila ketiga Pancasila adalah ...|Bintang|Rantai|Pohon beringin|Kepala banteng|C
+Alat untuk mengukur suhu adalah ...|Barometer|Termometer|Mikroskop|Kompas|B
+Samudra terluas di dunia adalah ...|Samudra Hindia|Samudra Atlantik|Samudra Arktik|Samudra Pasifik|D`
+.split('\n').map((l,i)=>{const p=l.split('|');return{no:i+1,q:p[0],o:p.slice(1,5),k:p[5]}});
+['normal','sma_tarik','pramuka_tarik','sma_menang','pramuka_menang'].forEach(n=>new Image().src=n+'.webp');
+
+// Ukuran layar: HP tegak otomatis diputar menjadi landscape
+function pas(){
+  if(document.activeElement.tagName==='INPUT')return;
+  const w=innerWidth,h=innerHeight,p=h>w,s=p?Math.min(h/960,w/540):Math.min(w/960,h/540);
+  $('stage').style.transform=`translate(-50%,-50%) rotate(${p?90:0}deg) scale(${s})`;
+}
+addEventListener('resize',pas);document.addEventListener('focusout',()=>setTimeout(pas,300));pas();
+async function penuh(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}}
+
+// Suara (dibuat langsung oleh browser, tanpa file)
+let ac,musikOn=true,loop,langkah=0;
+function nada(f,d=.15,t='square',v=.08,kapan=0,akhir){
+  if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+kapan;
+  o.type=t;o.frequency.setValueAtTime(f,s);if(akhir)o.frequency.exponentialRampToValueAtTime(akhir,s+d);
+  g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d);
+}
+const mel=[523,659,784,659,880,784,659,587,523,659,784,1047,880,784,659,784],bas=[131,110,87,98];
+function musik(){
+  clearInterval(loop);if(!musikOn||!ac)return;
+  loop=setInterval(()=>{const i=langkah++;
+    if(i%2==0)nada(150,.14,'sine',.25,0,40);else nada(6000,.03,'square',.02);
+    nada(mel[i%16],.13,'square',.035);
+    nada(bas[(i>>3)%4]*(i%2+1),.17,'triangle',.12);
+  },180);
+}
+const sfx=a=>a.forEach((f,i)=>nada(f,.25,'sawtooth',.09,i*.12));
+function hentiMusik(){clearInterval(loop)}
+$('musik').onclick=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();musikOn=!musikOn;
+  $('musik').textContent=musikOn?'🔇 Music Off':'🎵 Music On';musikOn?musik():hentiMusik()};
+
+// Soal
+let bank=CADANGAN,sumber='';
+const muat=(async()=>{
+  if(!API_URL){sumber='Mode coba: hasil belum tersimpan (API_URL kosong).';return}
+  try{const d=await(await fetch(API_URL)).json();if(d.soal.length<2)throw 0;bank=d.soal}
+  catch(e){sumber='Spreadsheet tidak terhubung, memakai soal cadangan.'}
+})();
+muat.then(()=>$('info').textContent=sumber||bank.length+' soal siap.');
+
+// Permainan
+let G,sesi=0;
+const tampil=id=>document.querySelectorAll('.layar').forEach(l=>l.classList.toggle('on',l.id===id));
+const acak=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const tunggu=(ms,f)=>{const s=sesi;setTimeout(()=>s===sesi&&f(),ms)};
+$('mulai').onclick=async()=>{
+  const [nama,kelas,absen]=['nama','kelas','absen'].map(i=>$(i).value.trim());
+  if(!nama||!kelas||!absen){$('info').textContent='Isi nama, kelas, dan no. absen dulu.';return}
+  document.activeElement.blur();
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  penuh();musik();await muat;
+  sesi++;G={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),nama,kelas,absen,a:0,b:0,i:0,soal:acak(bank),detail:[]};
+  G.total=Math.floor(G.soal.length/2);
+  tampil('main');pas();ronde();
+};
+function skor(){$('sa').textContent='Tim A: '+G.a;$('sb').textContent='Tim B: '+G.b}
+function ronde(){
+  skor();$('ronde').textContent=`Ronde ${G.i+1}/${G.total}`;$('gbr').src='normal.webp';$('pesan').className='';
+  G.jawab={};
+  ['A','B'].forEach((t,n)=>{
+    const s=G.soal[G.i*2+n],p=$('p'+t.toLowerCase());p.innerHTML='';
+    const q=document.createElement('p');q.textContent=`Tim ${t}: ${s.q}`;
+    const g=document.createElement('div');g.className='opsi';
+    s.o.forEach((teks,j)=>{const b=document.createElement('button');b.textContent='ABCD'[j]+'. '+teks;
+      b.onpointerdown=()=>{if(G.jawab[t])return;G.jawab[t]={h:'ABCD'[j],b,s,g};b.className='pilih';nada(700,.1);
+        if(G.jawab.A&&G.jawab.B)tunggu(600,nilai)};
+      g.append(b)});
+    p.append(q,g);
+  });
+}
+function nilai(){
+  const ok={};
+  for(const t of ['A','B']){const j=G.jawab[t];ok[t]=j.h===j.s.k;j.b.className=ok[t]?'benar':'salah';
+    G.detail.push({ronde:G.i+1,tim:t,no:j.s.no,jawab:j.h,kunci:j.s.k})}
+  let teks;
+  if(ok.A!==ok.B){
+    const t=ok.A?'A':'B';G[t.toLowerCase()]+=100;teks=`Tim ${t} menarik! +100`;
+    tunggu(700,()=>{$('gbr').src=(ok.A?'sma':'pramuka')+'_tarik.webp';$('tim').classList.add('goyang');
+      $('tim').style.transform=`translateX(${Math.max(-90,Math.min(90,(G.b-G.a)*.3))}px)`;
+      // panel disembunyikan agar tarikan terlihat jelas
+      $('pa').style.visibility=$('pb').style.visibility='hidden';sfx([330,440,554,659,880])});
+  }else if(ok.A){
+    teks='Sama-sama hebat! Semangat!';sfx([523,659,784,1047]);
+    for(let i=0;i<14;i++){const e=document.createElement('div');e.className='api';e.textContent=['🔥','💪','⭐'][i%3];
+      e.style.left=(i<7?40+i*55:540+(i-7)*55)+'px';e.style.top=360+(i%3)*40+'px';$('main').append(e);setTimeout(()=>e.remove(),1800)}
+  }else{teks='Belum tepat. Coba ronde berikutnya!';sfx([300,220])}
+  skor();$('pesan').textContent=teks;$('pesan').className='on';
+  tunggu(3500,()=>{$('tim').classList.remove('goyang');$('pa').style.visibility=$('pb').style.visibility='';
+    ++G.i<G.total?ronde():selesai()});
+}
+let anim;
+function selesai(){
+  const seri=G.a===G.b,aWin=G.a>G.b;
+  G.pemenang=seri?'Seri':aWin?'Tim A':'Tim B';
+  $('juara').textContent=seri?'Seri! Kedua tim hebat!':`🏆 ${G.pemenang} Juara! 🏆`;
+  $('foto').src=seri?'normal.webp':(aWin?'sma':'pramuka')+'_menang.webp';
+  $('ringkas').textContent=`Tim A ${G.a} poin, Tim B ${G.b} poin`;
+  tampil('menang');sfx([523,523,523,659,784,659,784,1047,1047]);pesta();kirim();
+}
+function pesta(){
+  const c=$('cv').getContext('2d'),k=Array.from({length:170},()=>({x:Math.random()*960,y:-Math.random()*540,v:2+Math.random()*4,w:Math.random()*6}));
+  const gambar=()=>{c.clearRect(0,0,960,540);k.forEach((p,i)=>{p.y+=p.v;p.w+=.1;if(p.y>550)p.y=-10;
+    c.fillStyle=`hsl(${i*47%360} 90% 55%)`;c.fillRect(p.x+Math.sin(p.w)*14,p.y,9,13*Math.abs(Math.cos(p.w)))});anim=requestAnimationFrame(gambar)};
+  cancelAnimationFrame(anim);gambar();
+}
+function berhenti(){cancelAnimationFrame(anim);$('cv').getContext('2d').clearRect(0,0,960,540)}
+
+// Simpan hasil, antre ulang bila internet putus
+const antre=()=>{try{return JSON.parse(localStorage.getItem('tt_antre'))||[]}catch(e){return[]}};
+const taruh=a=>{try{localStorage.setItem('tt_antre',JSON.stringify(a))}catch(e){}};
+async function post(d){const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify(d)})).json();if(!r.ok)throw 0;taruh(antre().filter(x=>x.id!==d.id))}
+async function kirim(){
+  if(!API_URL){$('simpan').textContent='Mode coba: hasil tidak disimpan.';return}
+  const {id,nama,kelas,absen,a,b,pemenang,detail}=G,d={id,nama,kelas,absen,a,b,pemenang,detail};
+  taruh([...antre(),d]);$('simpan').textContent='Menyimpan hasil…';
+  try{await post(d);$('simpan').textContent='Hasil tersimpan ✔'}
+  catch(e){$('simpan').textContent='Belum tersimpan. Akan dikirim ulang saat game dibuka lagi.'}
+}
+if(API_URL)antre().forEach(d=>post(d).catch(()=>{}));
+
+function keMenu(){sesi++;berhenti();$('tim').style.transform='';$('tim').classList.remove('goyang');
+  $('pa').style.visibility=$('pb').style.visibility='';tampil('menu')}
+$('lagi').onclick=keMenu;
+$('penuh').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)penuh();else alert('Di iPhone: Bagikan > Tambahkan ke Layar Utama.')};
+$('tutup').onclick=()=>$('tanya').style.display='flex';
+$('tidak').onclick=()=>$('tanya').style.display='none';
+$('ya').onclick=()=>{$('tanya').style.display='none';keMenu();hentiMusik();if(document.fullscreenElement)document.exitFullscreen();window.close()};
+</script></body></html>
