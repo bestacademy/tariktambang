@@ -56,18 +56,27 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:6}
 @keyframes muncul{from{opacity:0;visibility:hidden;transform:scale(.4)}}
 @keyframes denyut{to{transform:scale(1.07)}}
 #tim.adu{transition:transform .4s ease-in-out}
+#data{background:#0005}
+#data .kayu{position:absolute;left:90px;top:40px;width:780px;padding:16px 26px 20px;text-align:center}
+#data h2{font-size:34px}.dua{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px}
+fieldset{border:4px solid #1f5fd0;border-radius:16px;padding:2px 14px 14px}.kB{border-color:#8a4b12}
+legend{font:22px 'Lilita One';padding:0 10px}
+#data input{display:block;width:100%;margin-top:10px;padding:10px 12px;font:700 20px Nunito;border:3px solid #7a3e12;border-radius:12px;user-select:text}
+#mulai{margin-top:16px;width:260px;font-size:28px;background:#3ecf4a}#info{margin-top:10px;font-size:16px;min-height:20px}
+.skor{font-size:21px}#sb{left:240px}#ronde{left:465px}
 </style></head><body>
 <div id="stage">
 <section id="menu" class="layar on">
-<img id="judul" src="judul.webp" alt="Game Tarik Tambang"><img id="versus" src="versus.webp" alt="Tim A lawan Tim B">
+<img id="judul" src="judul.webp" alt="Game Tarik Tambang"><img id="versus" src="versus.webp" alt="Tim Putih Abu lawan Tim Pramuka">
 <button id="start" aria-label="Start"><img src="start.png" alt="START" onerror="this.parentNode.classList.add('teks');this.replaceWith('▶ START')"></button>
 </section>
 <section id="data" class="layar"><div class="kayu">
-<h1>Data Pemain</h1>
-<input id="nama" placeholder="Nama" maxlength="50">
-<input id="kelas" placeholder="Kelas" maxlength="20">
-<input id="absen" placeholder="No. absen" inputmode="numeric" maxlength="3">
-<button id="mulai">Main</button><div id="info">Memuat soal…</div>
+<h2>Identitas Pemain</h2><div class="dua">
+<fieldset class="kA"><legend>Tim Putih Abu</legend>
+<input id="namaA" placeholder="Nama" maxlength="50"><input id="kelasA" placeholder="Kelas" maxlength="20"><input id="absenA" placeholder="No. absen" inputmode="numeric" maxlength="3"></fieldset>
+<fieldset class="kB"><legend>Tim Pramuka</legend>
+<input id="namaB" placeholder="Nama" maxlength="50"><input id="kelasB" placeholder="Kelas" maxlength="20"><input id="absenB" placeholder="No. absen" inputmode="numeric" maxlength="3"></fieldset>
+</div><button id="mulai">Main</button><div id="info"></div>
 </div></section>
 <section id="main" class="layar">
 <div class="skor" id="sa"></div><div class="skor" id="sb"></div><div id="ronde"></div>
@@ -82,7 +91,7 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:6}
 </div>
 <script>
 // TEMPEL URL Web App Apps Script di sini (berakhiran /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbzlKjaw7xxuOzFpV3cGTdEHjkn0EDCNtq9QYuSJ-03CrBXaIcxmruB2zGLYK0QTOUIf/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwQucGrCeKgHpr-pdQAEnGtWcHrBU_LiTH_mXxMvk8tBjiIkZAyAXVRdGiE7tUtf7Tp/exec';
 const $ = id => document.getElementById(id);
 const CADANGAN = `Apa ibu kota negara Indonesia?|Bandung|Jakarta|Surabaya|Medan|B
 Planet yang dikenal sebagai Planet Merah adalah ...|Venus|Jupiter|Mars|Saturnus|C
@@ -134,33 +143,35 @@ const muat=(async()=>{
   try{const d=await(await fetch(API_URL)).json();if(d.soal.length<2)throw 0;bank=d.soal}
   catch(e){sumber='Spreadsheet tidak terhubung, memakai soal cadangan.'}
 })();
-muat.then(()=>$('info').textContent=sumber||bank.length+' soal siap.');
 
 // Permainan
 let G,sesi=0;
 const tampil=id=>document.querySelectorAll('.layar').forEach(l=>l.classList.toggle('on',l.id===id));
 const acak=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const tunggu=(ms,f)=>{const s=sesi;setTimeout(()=>s===sesi&&f(),ms)};
+const NAMA_TIM={A:'Tim Putih Abu',B:'Tim Pramuka'};
 $('start').onclick=()=>{
-  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();penuh();musik();sfx([523,784,1047]);tampil('data');
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();penuh();musik();sfx([523,784,1047]);$('info').textContent='';tampil('data');
 };
+let mulaiMain=false;
 $('mulai').onclick=async()=>{
-  const [nama,kelas,absen]=['nama','kelas','absen'].map(i=>$(i).value.trim());
-  if(!nama||!kelas||!absen){$('info').textContent='Isi nama, kelas, dan no. absen dulu.';return}
-  document.activeElement.blur();
-  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
-  penuh();musik();await muat;
-  sesi++;G={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),nama,kelas,absen,a:0,b:0,i:0,soal:acak(bank),detail:[]};
+  const tim={};
+  for(const t of ['A','B']){
+    tim[t]={};for(const f of ['nama','kelas','absen']){tim[t][f]=$(f+t).value.trim();
+      if(!tim[t][f]){$('info').textContent='Lengkapi identitas '+NAMA_TIM[t]+' dulu.';return}}
+  }
+  if(mulaiMain)return;mulaiMain=true;document.activeElement.blur();await muat;mulaiMain=false;
+  sesi++;G={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),tim,a:0,b:0,i:0,soal:acak(bank),detail:[]};
   G.total=Math.floor(G.soal.length/2);
   tampil('main');pas();ronde();
 };
-function skor(){$('sa').textContent='Tim A: '+G.a;$('sb').textContent='Tim B: '+G.b}
+function skor(){$('sa').textContent=NAMA_TIM.A+': '+G.a;$('sb').textContent=NAMA_TIM.B+': '+G.b}
 function ronde(){
   skor();$('ronde').textContent=`Ronde ${G.i+1}/${G.total}`;$('gbr').src='normal.webp';$('pesan').className='';
   G.jawab={};
   ['A','B'].forEach((t,n)=>{
     const s=G.soal[G.i*2+n],p=$('p'+t.toLowerCase());p.innerHTML='';
-    const q=document.createElement('p');q.textContent=`Tim ${t}: ${s.q}`;
+    const q=document.createElement('p');q.textContent=`${NAMA_TIM[t]}: ${s.q}`;
     const g=document.createElement('div');g.className='opsi';
     s.o.forEach((teks,j)=>{const b=document.createElement('button');b.textContent='ABCD'[j]+'. '+teks;
       b.onpointerdown=()=>{if(G.jawab[t])return;G.jawab[t]={h:'ABCD'[j],b,s,g};b.className='pilih';nada(700,.1);
@@ -188,7 +199,7 @@ function nilai(){
       tunggu(1400,semangat);
       tunggu(2700,()=>{$('gbr').src='normal.webp';$('tim').style.transform=`translateX(${geser}px)`})});
   }else if(ok.A||ok.B){
-    teks=`Tim ${ok.A?'A':'B'} menarik! +100`;
+    teks=`${NAMA_TIM[ok.A?'A':'B']} menarik! +100`;
     tunggu(700,()=>{tarik();$('gbr').src=(ok.A?'sma':'pramuka')+'_tarik.webp';
       $('tim').style.transform=`translateX(${geser+(ok.A?-30:30)}px)`;sfx([330,440,554,659,880])});
   }else{teks='Belum tepat. Coba ronde berikutnya!';sfx([300,220])}
@@ -199,10 +210,10 @@ function nilai(){
 let anim;
 function selesai(){
   const seri=G.a===G.b,aWin=G.a>G.b;
-  G.pemenang=seri?'Seri':aWin?'Tim A':'Tim B';
+  G.pemenang=seri?'Seri':aWin?NAMA_TIM.A:NAMA_TIM.B;
   $('juara').textContent=seri?'Seri! Kedua tim hebat!':`🏆 ${G.pemenang} Juara! 🏆`;
   $('foto').src=seri?'normal.webp':(aWin?'sma':'pramuka')+'_menang.webp';
-  $('ringkas').textContent=`Tim A ${G.a} poin, Tim B ${G.b} poin`;
+  $('ringkas').textContent=`${G.tim.A.nama}: ${G.a} poin, ${G.tim.B.nama}: ${G.b} poin`;
   tampil('menang');sfx([523,523,523,659,784,659,784,1047,1047]);pesta();kirim();
 }
 function pesta(){
@@ -214,12 +225,12 @@ function pesta(){
 function berhenti(){cancelAnimationFrame(anim);$('cv').getContext('2d').clearRect(0,0,960,540)}
 
 // Simpan hasil, antre ulang bila internet putus
-const antre=()=>{try{return JSON.parse(localStorage.getItem('tt_antre'))||[]}catch(e){return[]}};
-const taruh=a=>{try{localStorage.setItem('tt_antre',JSON.stringify(a))}catch(e){}};
+const antre=()=>{try{return JSON.parse(localStorage.getItem('tt_antre2'))||[]}catch(e){return[]}};
+const taruh=a=>{try{localStorage.setItem('tt_antre2',JSON.stringify(a))}catch(e){}};
 async function post(d){const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify(d)})).json();if(!r.ok)throw 0;taruh(antre().filter(x=>x.id!==d.id))}
 async function kirim(){
   if(!API_URL){$('simpan').textContent='Mode coba: hasil tidak disimpan.';return}
-  const {id,nama,kelas,absen,a,b,pemenang,detail}=G,d={id,nama,kelas,absen,a,b,pemenang,detail};
+  const {id,tim,a,b,pemenang,detail}=G,d={id,tim,a,b,pemenang,detail};
   taruh([...antre(),d]);$('simpan').textContent='Menyimpan hasil…';
   try{await post(d);$('simpan').textContent='Hasil tersimpan ✔'}
   catch(e){$('simpan').textContent='Belum tersimpan. Akan dikirim ulang saat game dibuka lagi.'}
